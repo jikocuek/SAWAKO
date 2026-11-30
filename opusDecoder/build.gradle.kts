@@ -11,7 +11,12 @@ val opusNdkVersion = libs.versions.androidNdk.get()
 val opusCmakeVersion = "4.1.2"
 
 // x86 devices fall back to the platform decoder; shipping only ARM keeps the APK small.
-val opusAbis = listOf("arm64-v8a", "armeabi-v7a")
+// CI can narrow this with -Pmetrolist.opusAbis=arm64-v8a to skip compiling libopus for unused ABIs.
+val opusAbis =
+    providers
+        .gradleProperty("metrolist.opusAbis")
+        .map { value -> value.split(",").map(String::trim).filter(String::isNotEmpty) }
+        .getOrElse(listOf("arm64-v8a", "armeabi-v7a"))
 
 android {
     namespace = "com.metrolist.opus"
